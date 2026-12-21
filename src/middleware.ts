@@ -1,4 +1,5 @@
 import type { NextFunction, Request, Response } from 'express';
+import { ZodError } from 'zod';
 import { authenticateAccessToken } from './auth.js';
 
 export async function requireAuth(req: Request, res: Response, next: NextFunction) {
@@ -30,9 +31,9 @@ export function errorHandler(
   res: Response,
   _next: NextFunction
 ) {
-  const status = error.status ?? 500;
+  const status = error instanceof ZodError ? 400 : (error.status ?? 500);
   if (status >= 500) console.error(error);
   res.status(status).json({
-    error: status >= 500 ? 'Internal server error' : error.message
+    error: status >= 500 ? 'Internal server error' : error instanceof ZodError ? 'Invalid request' : error.message
   });
 }

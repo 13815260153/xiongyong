@@ -1,6 +1,6 @@
 # xiongyong
 
-A standalone JWT authentication API built with Node.js 22+, TypeScript, Express 5, PostgreSQL, Argon2id and jose.
+A standalone JWT authentication API built with Node.js 22+, TypeScript, Express 5, PostgreSQL, Argon2id and jose. The refresh-cookie parser is enabled with cookie-parser.
 
 ## Features
 
@@ -49,10 +49,11 @@ openssl rand -base64 48
 
 Put it in `JWT_ACCESS_SECRET` in `.env`. Configure `DATABASE_URL`, `CORS_ORIGIN`, and `JWT_ISSUER`. Do not commit `.env`.
 
-Create the database, then apply the schema:
+Create the database, export the variables from your local environment file, then apply the schema:
 
 ```bash
 createdb xiongyong
+set -a && source .env && set +a
 npm run db:migrate
 npm run dev
 ```

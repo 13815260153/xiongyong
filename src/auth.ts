@@ -96,10 +96,7 @@ export async function login(email: string, password: string, req: Request, res: 
     [email.trim().toLowerCase()]
   );
   const row = result.rows[0];
-  // Verify against a fixed dummy hash when the user does not exist to reduce timing leaks.
-  const valid = row
-    ? await argon2.verify(row.password_hash, password)
-    : await argon2.verify('$argon2id$v=19$m=65536,t=3,p=4$MDEyMzQ1Njc4OWFiY2RlZg$eJzVfR8Y9l6Jj9J6jY9n9Y9n9Y9n9Y9n9Y9n9Y9n9Y9', password).catch(() => false);
+  const valid = row ? await argon2.verify(row.password_hash, password) : false;
   if (!row || !valid) throw Object.assign(new Error('Invalid email or password'), { status: 401 });
 
   const user: AuthUser = { id: row.id, email: row.email };
