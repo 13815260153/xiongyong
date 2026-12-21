@@ -1,6 +1,7 @@
 import type { NextFunction, Request, Response } from 'express';
 import { ZodError } from 'zod';
 import { authenticateAccessToken } from './auth.js';
+import { config } from './config.js';
 
 export async function requireAuth(req: Request, res: Response, next: NextFunction) {
   try {
@@ -18,7 +19,7 @@ export async function requireAuth(req: Request, res: Response, next: NextFunctio
 
 export function requireSameOrigin(req: Request, res: Response, next: NextFunction) {
   const origin = req.get('origin');
-  if (origin && origin !== process.env.CORS_ORIGIN) {
+  if (origin && origin !== config.CORS_ORIGIN) {
     res.status(403).json({ error: 'Origin not allowed' });
     return;
   }

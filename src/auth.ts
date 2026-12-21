@@ -6,9 +6,10 @@ import { pool } from './db.js';
 import { config, isProduction } from './config.js';
 
 const accessKey = new TextEncoder().encode(config.JWT_ACCESS_SECRET);
-const ACCESS_TTL_SECONDS = 15 * 60;
 const REFRESH_TTL_DAYS = 30;
 const COOKIE_NAME = 'xiongyong_refresh';
+// A per-process dummy Argon2id hash keeps unknown-email login attempts on the same expensive path.
+const DUMMY_PASSWORD_HASH = await argon2.hash(randomBytes(32).toString('hex'), { type: argon2.argon2id });
 
 export type AuthUser = { id: string; email: string };
 declare global {
@@ -96,8 +97,9 @@ export async function login(email: string, password: string, req: Request, res: 
     [email.trim().toLowerCase()]
   );
   const row = result.rows[0];
-  const valid = row ? await argon2.verify(row.password_hash, password) : false;
-  if (!row || !valid) throw Object.assign(new Error('Invalid email or password'), { status: 401 });
+  const passwordHash = row?.password_hash ?? DUMMY_PASSWORD_HASH;
+  const valid = await argon2.verify(passwordHash, password);
+  if (!row || !valid throw Object.assign(new Error('Invalid email or password'), { status: 401 });
 
   const user: AuthUser = { id: row.id, email: row.email };
   const familyId = randomUUID();

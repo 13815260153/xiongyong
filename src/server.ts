@@ -3,15 +3,14 @@ import cors from 'cors';
 import cookieParser from 'cookie-parser';
 import helmet from 'helmet';
 import rateLimit from 'express-rate-limit';
-import { z } from 'zod';
 import { config } from './config.js';
 import { pool } from './db.js';
 import { getUser, login, logout, refresh, register } from './auth.js';
 import { errorHandler, requireAuth, requireSameOrigin } from './middleware.js';
+import { loginSchema, registerSchema } from './validation.js';
 
 const app = express();
 app.disable('x-powered-by');
-app.set('trust proxy', 1);
 app.use(helmet());
 app.use(cors({ origin: config.CORS_ORIGIN, credentials: true }));
 app.use(express.json({ limit: '16kb' }));
@@ -25,11 +24,6 @@ const authLimiter = rateLimit({
   message: { error: 'Too many authentication attempts; try again later' }
 });
 
-const credentialsSchema = z.object({
-  email: z.string().email().max(254),
-  password: z.string().min(12).max(128)
-});
-
 app.get('/health', async (_req, res, next) => {
   try {
     await pool.query('SELECT 1');
@@ -39,7 +33,7 @@ app.get('/health', async (_req, res, next) => {
 
 app.post('/api/auth/register', authLimiter, requireSameOrigin, async (req, res, next) => {
   try {
-    const input = credentialsSchema.parse(req.body);
+    const input = registerSchema.parse(req.body);
     const result = await register(input.email, input.password, req, res);
     res.status(201).json(result);
   } catch (error) { next(error); }
@@ -47,10 +41,7 @@ app.post('/api/auth/register', authLimiter, requireSameOrigin, async (req, res, 
 
 app.post('/api/auth/login', authLimiter, requireSameOrigin, async (req, res, next) => {
   try {
-    const input = z.object({
-      email: z.string().email().max(254),
-      password: z.string().min(1).max(128)
-    }).parse(req.body);
+    const input = loginSchema.parse(req.body);
     res.json(await login(input.email, input.password, req, res));
   } catch (error) { next(error); }
 });

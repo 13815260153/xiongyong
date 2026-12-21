@@ -58,6 +58,14 @@ npm run db:migrate
 npm run dev
 ```
 
+Run static checks and unit tests:
+
+```bash
+npm run typecheck
+npm test
+npm run build
+```
+
 Production:
 
 ```bash
@@ -65,7 +73,7 @@ npm run build
 npm start
 ```
 
-Terminate TLS at a trusted reverse proxy. In production the refresh cookie is marked Secure. Configure proxy trust carefully for your deployment; do not expose the app directly to untrusted networks.
+Terminate TLS at a trusted reverse proxy. In production the refresh cookie is marked Secure. The app does not trust forwarded proxy headers by default. If deployed behind a trusted reverse proxy, configure Express `trust proxy` explicitly in `src/server.ts` for that exact proxy topology; do not enable it broadly or expose the app directly to untrusted networks. This prevents clients from spoofing their IP through forwarded headers and bypassing IP-based rate limits.
 
 ## Environment variables
 
